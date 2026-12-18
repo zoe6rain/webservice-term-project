@@ -154,5 +154,5 @@ $('signup-form').onsubmit = async e => {
 };
 $('logout').onclick = () => { clearAuth(); notice('로그아웃했습니다.'); refresh().catch(e => notice(e.message, true)); };
 $('refresh').onclick = () => refresh().then(() => notice('현재 저장 상태를 다시 불러왔습니다.')).catch(e => notice(e.message, true));
-for (const b of document.querySelectorAll('[data-user]')) b.onclick = () => { $('username').value = b.dataset.user; $('password').value = 'Classroom123!'; };
+for (const b of document.querySelectorAll('[data-user]')) b.onclick = () => { $('username').value = b.dataset.user; $('password').focus(); };
 resetForm(); identity(); refresh().catch(e => notice(e.message, true));

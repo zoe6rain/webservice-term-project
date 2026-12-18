@@ -4,7 +4,7 @@
 
 동아리 운영진이 행사를 열고, 학생이 마감 전에 신청하면 운영진이 정원 안에서 승인하고, 행사 당일에 출석을 체크하는 웹 서비스입니다. 과제 2 의 신청·승인 서비스를 이어서 확장했습니다.
 
-- 배포 주소: (JCloud 배포 후 기입)
+- 배포 주소: http://s.jedutools.io:40081 (JCloud)
 - 보고서: [docs/report.pdf](docs/report.pdf)
 
 ## 주요 기능
@@ -60,7 +60,7 @@ src/
   event-service.js        행사 등록·수정·마감·삭제 규칙
 public/                   화면 (index.html, app.js, style.css)
 tests/                    자동 테스트
-scripts/                  Node 버전 확인, DB 초기화
+scripts/                  Node 버전 확인, DB 초기화, DB 내용 보기
 deploy/                   systemd 서비스 파일
 docs/                     보고서
 ```
@@ -90,7 +90,7 @@ npm start
 | `PORT` | 포트 | `3000` |
 | `JWT_SECRET` | 토큰 서명 키 (32자 이상) | 비우면 처음 실행 때 무작위로 만들어 `data/jwt-secret.txt` 에 저장 |
 | `DB_PATH` | SQLite 파일 경로 | `data/app.sqlite` |
-| `SEED_PASSWORD` | 예시 계정 공통 비밀번호 | `Classroom123!` |
+| `SEED_PASSWORD` | 예시 계정 공통 비밀번호 | 로컬 연습용 기본값 (배포 서버는 따로 지정) |
 | `SEED_DEMO` | 출석 시연용 지난 행사를 만들지 여부 | `true` |
 
 ## DB 초기화와 예시 데이터
@@ -105,7 +105,7 @@ npm start
 | manager1 | 운영진 A | 운영진 (1번, 3번 행사 담당) |
 | manager2 | 운영진 B | 운영진 (2번 행사 담당) |
 
-비밀번호는 모두 `Classroom123!` 입니다 (`SEED_PASSWORD` 로 변경 가능).
+로컬에서 `.env` 의 `SEED_PASSWORD` 를 비워 두면 과제 2 와 같은 연습용 비밀번호(`Classroom123!`)가 들어갑니다. 배포 서버는 `SEED_PASSWORD` 를 따로 지정했고, 그 비밀번호는 저장소에 적지 않고 LMS 제출란에만 적었습니다.
 
 행사는 1번 신입 설명회 (정원 2), 2번 알고리즘 스터디 (정원 1), 3번 지난주 코딩 모임 (이미 끝난 행사, alice·bob 승인 상태라서 바로 출석 체크를 해 볼 수 있음) 입니다.
 
@@ -113,6 +113,12 @@ npm start
 
 ```sh
 npm run db:reset
+```
+
+DB 에 실제로 저장된 행사·신청·이력을 표로 보려면 아래를 실행합니다 (읽기 전용).
+
+```sh
+npm run db:show
 ```
 
 ## 테스트
@@ -159,4 +165,69 @@ npm run test:concurrency  # 서버 2개가 마지막 한 자리를 동시에 승
 
 ## 배포 (JCloud)
 
-(배포 후 기입)
+| 항목 | 값 |
+|---|---|
+| 서비스 주소 | http://s.jedutools.io:40081 |
+| 서버 | JCloud students 프로젝트 인스턴스 1대 (Ubuntu 24.04, micro: vCPU 2, RAM 2GiB) |
+| 포트 | 서버 안에서 3000 번으로 실행, JCloud 가 공인 포트 40081 로 연결 (인스턴스 세부 정보의 "접속 주소" 표) |
+| 실행 방식 | systemd 서비스 `club-event` (재부팅해도 자동 실행) |
+| 앱 위치 | /home/ubuntu/webservice-term-project |
+| DB | /home/ubuntu/webservice-term-project/data/app.sqlite |
+
+JCloud 의 접속 주소는 인스턴스마다 다르고, 인스턴스 세부 정보의 "접속 주소" 표에서 내부 포트 3000 줄을 보면 됩니다. SSH 접속 정보와 키 파일은 공개 저장소라 적지 않았습니다.
+
+### 처음 설치
+
+```sh
+# Node.js 24 설치 (Ubuntu 기본 저장소는 18 이라서 NodeSource 사용)
+curl -fSL https://deb.nodesource.com/setup_24.x -o nodesource_setup.sh
+sudo -E bash nodesource_setup.sh
+sudo apt-get install -y nodejs
+
+# 코드 받기, 설치, 테스트
+git clone https://github.com/zoe6rain/webservice-term-project.git
+cd webservice-term-project
+npm ci
+npm test
+
+# 환경 변수: HOST 를 0.0.0.0 으로, JWT_SECRET 과 SEED_PASSWORD 는 직접 정한 값으로
+cp .env.example .env
+nano .env
+chmod 600 .env
+
+# 서비스 등록
+sudo cp deploy/club-event.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now club-event
+curl -s http://127.0.0.1:3000/api/health     # {"status":"ok"}
+```
+
+### 코드 갱신
+
+```sh
+cd ~/webservice-term-project
+git pull --ff-only
+npm ci
+npm test
+sudo systemctl restart club-event
+```
+
+### 상태 확인
+
+```sh
+systemctl status club-event --no-pager
+journalctl -u club-event -n 50 --no-pager
+```
+
+## 기능 확인 순서
+
+배포 주소에서 아래 순서로 확인할 수 있습니다. 계정 비밀번호는 LMS 제출란에 적었습니다.
+
+1. 회원가입: 오른쪽 "회원가입 (학생)" 에 새 아이디로 가입하면 바로 로그인됩니다.
+2. 신청: 학생으로 "웹 개발 동아리 신입 설명회" 를 선택하고 "참가 신청" 을 누르면 "승인 대기" 가 됩니다.
+3. 신청 마감 예외: 학생으로 "지난주 코딩 모임" 에 신청하면 `409 DEADLINE_PASSED` 로 거절됩니다.
+4. 승인: 로그아웃 후 manager1 로 로그인, 설명회를 선택하고 "참가 승인" 을 누릅니다.
+5. 출석: manager1 로 "지난주 코딩 모임" 을 선택하고 "출석 체크" 를 누르면 "출석 완료" 가 되고, 한 번 더 요청하면 409 로 거절됩니다.
+6. 행사 관리: manager1 로 위쪽 "새 행사 만들기" 에서 행사를 등록하고, 수정과 마감을 해 봅니다. 마감하면 대기 중이던 신청이 취소됩니다.
+7. 권한: manager2 로 로그인하면 manager1 담당 행사의 명단을 볼 수 없습니다.
+8. 각 신청의 "변경 이력" 에서 누가 어떤 상태를 바꿨는지 볼 수 있습니다.
