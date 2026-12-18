@@ -1,0 +1,41 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>동아리 행사 신청·출석</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head><body>
+<header><a class="brand" href="/">CLUB <span>행사 신청·출석</span></a><div id="identity">로그인 전</div><button id="logout" class="quiet" hidden>로그아웃</button></header>
+<main>
+<div class="intro"><p class="eyebrow">웹서비스설계 Term Project</p><h1>동아리 행사, 신청부터 출석까지</h1><p>운영진은 행사를 열고 신청을 승인하고 출석을 체크합니다. 학생은 마감 전에 신청하고 내 상태를 확인합니다.</p></div>
+
+<section id="login-section" class="panel login">
+ <div>
+  <h2>로그인</h2>
+  <p class="muted">테스트 계정 (공통 비밀번호 Classroom123!)</p>
+  <div class="accounts"><button data-user="alice">민지 · 학생</button><button data-user="bob">준호 · 학생</button><button data-user="charlie">서연 · 학생</button><button data-user="manager1">운영진 A</button><button data-user="manager2">운영진 B</button></div>
+  <form id="login-form"><label>아이디<input id="username" autocomplete="username" required></label><label>비밀번호<input id="password" type="password" autocomplete="current-password" required></label><button type="submit">로그인</button></form>
+ </div>
+ <div>
+  <h2>회원가입 (학생)</h2>
+  <p class="muted">아이디: 영문 소문자·숫자·밑줄 4~20자 / 비밀번호: 영문+숫자 8자 이상</p>
+  <form id="signup-form"><label>아이디<input id="su-username" autocomplete="off" required></label><label>이름<input id="su-name" required maxlength="30"></label><label class="wide">비밀번호<input id="su-password" type="password" autocomplete="new-password" required></label><button type="submit">가입하고 로그인</button></form>
+ </div>
+</section>
+
+<p id="notice" role="status" aria-live="polite">행사를 선택하면 오른쪽에 신청 현황이 나타납니다.</p>
+
+<section id="create-section" class="panel" hidden>
+ <h2 id="form-title">새 행사 만들기</h2>
+ <form id="event-form" class="event-form">
+  <label class="wide">제목<input id="ev-title" required maxlength="100"></label>
+  <label class="wide">설명<textarea id="ev-description" maxlength="1000" rows="2"></textarea></label>
+  <label>정원<input id="ev-capacity" type="number" min="1" max="500" value="10" required></label>
+  <label>신청 마감<input id="ev-deadline" type="datetime-local" required></label>
+  <label>행사 시작<input id="ev-at" type="datetime-local" required></label>
+  <div class="wide buttons"><button type="submit" id="ev-submit">행사 등록</button><button type="button" id="ev-cancel" class="quiet" hidden>수정 취소</button></div>
+ </form>
+</section>
+
+<div class="workspace">
+ <section><div class="section-heading"><h2>행사 목록</h2><button id="refresh" class="quiet">새로고침</button></div><div id="events"></div></section>
+ <section class="panel"><p class="eyebrow" id="list-label">신청 현황</p><h2 id="selected-title">행사를 선택하세요</h2><p class="muted" id="list-help">로그인하면 신청 상태를 확인할 수 있습니다.</p><div id="event-actions"></div><div id="applications"></div></section>
+</div>
+
+<details class="response"><summary>최근 API 응답 확인</summary><p id="response-meta">아직 요청하지 않았습니다.</p><pre id="response-body">토큰과 비밀번호는 표시하지 않습니다.</pre></details>
+<footer>다른 탭에서 바꾼 내용은 자동으로 반영되지 않습니다. 새로고침으로 현재 저장 상태를 확인하세요.</footer>
+</main></body></html>

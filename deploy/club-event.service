@@ -1,0 +1,16 @@
+[Unit]
+Description=Club event service (webservice term project)
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/webservice-term-project
+# .env 는 server.js 가 직접 읽습니다 (HOST, PORT, JWT_SECRET 등)
+ExecStart=/usr/local/bin/node src/server.js
+Restart=on-failure
+RestartSec=3
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target
